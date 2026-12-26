@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="text-scale" content="scale" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const stored = localStorage.getItem('epochlab-theme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', stored);
+        }
+      } catch (_) {}
+    </script>
+    <title>EpochLab — How an Epoch Works in Neural Networks</title>
+    <meta
+      name="description"
+      content="An interactive, responsive visual and mathematical explorer that helps beginners understand samples, batches, iterations, backpropagation, and epochs in Artificial Neural Network training."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+    <header class="top-bar" id="top-bar">
+      <div class="top-bar-inner">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="25" height="25" rx="7" fill="none" stroke="currentColor" stroke-width="1.75" opacity="0.35" />
+            <circle cx="8" cy="9" r="2.4" fill="var(--phase-forward)" />
+            <circle cx="8" cy="19" r="2.4" fill="var(--phase-forward)" />
+            <circle cx="20" cy="14" r="3" fill="var(--phase-update)" />
+            <path d="M10.3 9.7L17.2 13M10.3 18.3L17.2 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.8" />
+          </svg>
+          <div class="brand-text">
+            <h1 id="main-heading" tabindex="-1">EpochLab</h1>
+            <span class="brand-subtitle">How an epoch works</span>
+          </div>
+        </div>
+
+        <nav class="top-actions" aria-label="Workspace options">
+          <div class="segmented model-switch" role="group" aria-label="Network model">
+            <button type="button" id="btn-mode-single" class="seg-btn" aria-pressed="true">
+              1 Neuron
+            </button>
+            <button type="button" id="btn-mode-mlp" class="seg-btn" aria-pressed="false">
+              2→2→1 XOR
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="btn-theme"
+            class="icon-btn"
+            aria-label="Color theme: Auto. Activate to switch to Light theme."
+            title="Cycle theme: Auto / Light / Dark"
+          >
+            <span id="theme-icon" class="theme-icon" aria-hidden="true"></span>
+            <span id="theme-label" class="btn-label-sm">Auto</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-guide"
+            class="icon-btn"
+            popovertarget="glossary-popover"
+            aria-label="Quick guide: Sample vs Batch vs Epoch"
+            title="Sample vs Batch vs Epoch guide"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <span class="btn-label-sm">Guide</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <div id="glossary-popover" popover class="glossary-popover" aria-label="Epoch concept guide">
+      <div class="popover-head">
+        <h2>3 Terms That Define Training</h2>
+        <button type="button" class="icon-btn close-popover" popovertarget="glossary-popover" popovertargetaction="hide" aria-label="Close guide">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <dl class="glossary-list">
+        <div class="glossary-item">
+          <dt>Sample (1 row)</dt>
+          <dd>One labeled training example (for instance, Study &amp; Sleep hours → Pass or Fail). The network predicts, measures error, and computes its gradient.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>Batch / Iteration (B samples)</dt>
+          <dd>A group of <strong>B</strong> samples whose gradients are averaged before the weights update once. Each update is called <strong>1 iteration</strong>.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>Epoch (all N samples)</dt>
+          <dd>One complete pass where the model sees every sample exactly once. That takes <strong>⌈N / B⌉</strong> iterations. Training repeats epochs until loss settles.</dd>
+        </div>
+      </dl>
+      <p class="glossary-shortcuts">
+        <strong>Keyboard:</strong> <kbd>Space</kbd> Play/Pause · <kbd>→</kbd> Next step · <kbd>B</kbd> Batch · <kbd>E</kbd> Epoch · <kbd>R</kbd> Reset
+      </p>
+    </div>
+
+    <main id="app-main" class="workspace">
+      <!-- Live screen-reader milestone announcements -->
+      <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Status strip -->
+      <section class="status-strip card" aria-label="Training progress">
+        <div class="status-metrics">
+          <div class="metric">
+            <span class="metric-label">Epoch</span>
+            <span class="metric-value" id="stat-epoch">0 / 25</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Batch (Iter)</span>
+            <span class="metric-value" id="stat-batch">0 / 3</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Sample</span>
+            <span class="metric-value" id="stat-sample">0 / 6</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Epoch MSE</span>
+            <span class="metric-value" id="stat-loss">0.2850</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Accuracy</span>
+            <span class="metric-value" id="stat-acc">33%</span>
+          </div>
+        </div>
+
+        <div class="status-meta-row">
+          <div class="epoch-progress-wrap">
+            <label for="epoch-progress" class="progress-label">Current epoch pass</label>
+            <progress id="epoch-progress" max="6" value="0">0 / 6</progress>
+          </div>
+          <div class="phase-indicator" id="phase-badge" data-phase="idle">
+            <span class="phase-dot" aria-hidden="true"></span>
+            <span id="phase-badge-text">Ready to start</span>
+          </div>
+        </div>
+
+        <div class="formula-banner" id="iters-formula-wrap" role="region" tabindex="0" aria-label="Iterations per epoch formula">
+          <span id="iters-formula"></span>
+        </div>
+      </section>
+
+      <!-- Inline Playback Controls (directly below status counters for zero overlap on any viewport) -->
+      <nav class="transport-bar card" aria-label="Playback controls">
+        <div class="transport-inner">
+          <div class="transport-primary">
+            <button type="button" id="btn-play" class="btn btn-primary" aria-pressed="false">
+              <svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <span id="play-label">Play</span>
+            </button>
+
+            <button type="button" id="btn-step-phase" class="btn btn-secondary">
+              <span class="label-full">Next Step</span>
+              <span class="label-compact">Step</span>
+            </button>
+
+            <button type="button" id="btn-step-batch" class="btn btn-subtle">
+              <span class="label-full">+ Batch</span>
+              <span class="label-compact">Batch</span>
+            </button>
+
+            <button type="button" id="btn-step-epoch" class="btn btn-subtle">
+              <span class="label-full">+ Epoch</span>
+              <span class="label-compact">Epoch</span>
+            </button>
+
+            <button type="button" id="btn-reset" class="btn btn-ghost" aria-label="Reset training" title="Reset training (R)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span class="btn-label-sm">Reset</span>
+            </button>
+          </div>
+
+          <div class="speed-control">
+            <label for="select-speed" class="speed-label">Speed</label>
+            <select id="select-speed" aria-label="Playback speed">
+              <option value="slow">Slow</option>
+              <option value="normal" selected>Normal</option>
+              <option value="fast">Fast</option>
+            </select>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Training setup parameters (native collapsible disclosure; open by default on wide screens) -->
+      <details class="params-card card" id="params-disclosure">
+        <summary class="params-summary" id="params-summary">
+          <span class="summary-title">Training setup</span>
+          <span class="summary-values" id="params-summary-values">B = 2 · η = 1.50 · 25 epochs · Shuffle on</span>
+        </summary>
+        <div class="params-grid">
+          <div class="param-group">
+            <span class="param-label" id="batch-group-label">Batch size (B)</span>
+            <div class="segmented" id="batch-options" role="group" aria-labelledby="batch-group-label"></div>
+            <span class="param-hint" id="batch-hint">Mini-batch: 3 updates/epoch</span>
+          </div>
+
+          <div class="param-group">
+            <div class="param-label-row">
+              <label for="input-lr" class="param-label">Learning rate (η)</label>
+              <output for="input-lr" id="out-lr" class="param-output">1.50</output>
+            </div>
+            <input type="range" id="input-lr" min="0.1" max="4.0" step="0.1" value="1.5" />
+            <span class="param-hint">Controls weight step size per batch</span>
+          </div>
+
+          <div class="param-group">
+            <div class="param-label-row">
+              <label for="input-epochs" class="param-label">Target epochs (E)</label>
+              <output for="input-epochs" id="out-epochs" class="param-output">25</output>
+            </div>
+            <input type="range" id="input-epochs" min="5" max="60" step="5" value="25" />
+            <span class="param-hint">Full passes through all N samples</span>
+          </div>
+
+          <div class="param-group param-toggle-group">
+            <label for="input-shuffle" class="switch-label">
+              <span class="switch-text">
+                <span class="param-label">Shuffle each epoch</span>
+                <span class="param-hint" id="shuffle-hint">Reorders samples between epochs</span>
+              </span>
+              <input type="checkbox" id="input-shuffle" role="switch" checked />
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <!-- Dataset Queue Banner -->
+      <section class="queue-card card" aria-label="Samples in the current epoch">
+        <div class="card-head">
+          <h2 id="queue-title">Pass Exam Dataset (N = 6)</h2>
+          <span class="card-meta" id="queue-meta">Grouped by batch · 1 visit each per epoch</span>
+        </div>
+        <div id="dataset-queue" class="batch-lanes"></div>
+      </section>
+
+      <!-- Primary Workspace Grid -->
+      <div class="content-grid">
+        <div class="visual-column">
+          <!-- Live Network SVG -->
+          <section class="card network-card" aria-label="Neural network diagram">
+            <div class="card-head">
+              <h2 id="network-title">Single Neuron (2 → 1)</h2>
+              <span class="card-meta" id="network-meta">3 trainable parameters</span>
+            </div>
+            <figure class="figure-box">
+              <div id="network-container" class="network-container"></div>
+              <figcaption class="figure-caption" id="network-caption">
+                Edge width shows |weight|. Solid teal edges are positive; dashed coral edges are negative.
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- Plots Card (side-by-side on tablet/desktop, clean tabs on mobile) -->
+          <section class="card plots-card" aria-label="Decision boundary and loss curve">
+            <div class="plot-tabs" role="tablist" aria-label="Chart view">
+              <button type="button" role="tab" id="tab-boundary" class="plot-tab" aria-selected="true" aria-controls="panel-boundary">
+                Decision Boundary
+              </button>
+              <button type="button" role="tab" id="tab-loss" class="plot-tab" aria-selected="false" aria-controls="panel-loss">
+                Loss vs. Epoch
+              </button>
+            </div>
+
+            <div class="plots-grid">
+              <figure id="panel-boundary" class="plot-panel is-active" role="tabpanel" aria-labelledby="tab-boundary">
+                <div class="plot-head">
+                  <h2>Decision Boundary</h2>
+                  <span class="plot-legend">
+                    <span><span class="legend-shape shape-neg" aria-hidden="true"></span> y = 0</span>
+                    <span><span class="legend-shape shape-pos" aria-hidden="true"></span> y = 1</span>
+                  </span>
+                </div>
+                <div class="boundary-stage" id="boundary-stage">
+                  <canvas id="boundary-canvas" width="240" height="240" aria-hidden="true"></canvas>
+                  <svg id="boundary-svg" class="boundary-svg" role="img" viewBox="0 0 280 240">
+                    <title>2D decision boundary plot</title>
+                    <desc>Shows training samples and how the prediction boundary shifts after each batch and epoch.</desc>
+                  </svg>
+                </div>
+                <figcaption class="figure-caption" id="boundary-readout">
+                  Faint dashed lines mark past epochs so you can see the model learning.
+                </figcaption>
+              </figure>
+
+              <figure id="panel-loss" class="plot-panel" role="tabpanel" aria-labelledby="tab-loss">
+                <div class="plot-head">
+                  <h2>Loss vs. Epoch</h2>
+                  <span class="plot-legend">
+                    <span class="legend-line" aria-hidden="true"></span> Epoch MSE
+                    <span class="legend-dot" aria-hidden="true"></span> Batch
+                  </span>
+                </div>
+                <div class="loss-stage">
+                  <svg id="loss-svg" class="loss-svg" role="img" viewBox="0 0 280 210">
+                    <title>Mean Squared Error across epochs</title>
+                    <desc>Tracks the average MSE loss at the end of every epoch alongside per-batch loss dots.</desc>
+                  </svg>
+                </div>
+                <figcaption class="figure-caption" id="loss-readout">
+                  Epoch 0 baseline MSE will be plotted against each completed epoch.
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+        </div>
+
+        <!-- Live Math Column -->
+        <section class="card math-card" aria-label="Real-time mathematical equations">
+          <div class="card-head">
+            <h2>Live Training Math</h2>
+            <span class="card-meta" id="math-step-label">Initial state</span>
+          </div>
+
+          <div class="phase-steps" role="list" aria-label="Current step pipeline">
+            <span role="listitem" class="phase-step-pill" data-step="forward">1. Forward</span>
+            <span role="listitem" class="phase-step-pill" data-step="loss">2. Loss</span>
+            <span role="listitem" class="phase-step-pill" data-step="backward">3. Backprop</span>
+            <span role="listitem" class="phase-step-pill" data-step="update">4. Update</span>
+          </div>
+
+          <div id="equations-container" class="equations-container"></div>
+
+          <details class="intuition-box" id="intuition-details" open>
+            <summary>What is happening right now?</summary>
+            <p id="intuition-text"></p>
+          </details>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>EpochLab runs 100% in your browser — deterministic MSE &amp; sigmoid backpropagation with zero tracking.</p>
+    </footer>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

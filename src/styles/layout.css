@@ -1,0 +1,231 @@
+@layer layout {
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg-header);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-block-end: 1px solid var(--border-hairline);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    container: topbar / inline-size;
+  }
+
+  .top-bar-inner {
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-inline-size: 0;
+  }
+
+  .brand-mark {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    flex-shrink: 0;
+    color: var(--text-primary);
+  }
+
+  .brand-text {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.55rem;
+    min-inline-size: 0;
+  }
+
+  .brand-subtitle {
+    display: none;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  @container topbar (inline-size >= 44rem) {
+    .top-bar-inner {
+      padding: 0.6rem 1.25rem;
+    }
+
+    .brand-subtitle {
+      display: inline;
+    }
+  }
+
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .btn-label-sm {
+    display: none;
+  }
+
+  @container topbar (inline-size >= 36rem) {
+    .btn-label-sm {
+      display: inline;
+    }
+  }
+
+  /* Main Workspace */
+  .workspace {
+    flex: 1 0 auto;
+    inline-size: 100%;
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    padding: 0.75rem;
+    padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+    padding-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    container: workspace / inline-size;
+  }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  .visual-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-inline-size: 0;
+  }
+
+  .plots-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  /* Mobile keeps plots tabbed to avoid scrolling endlessly */
+  .plot-tabs {
+    display: flex;
+    gap: 0.35rem;
+    margin-block-end: 0.65rem;
+  }
+
+  @container workspace (inline-size >= 40rem) {
+    .workspace {
+      padding: 1rem 1.25rem 1.5rem;
+      gap: 0.875rem;
+    }
+
+    .plot-tabs {
+      display: none;
+    }
+
+    .plots-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  @container workspace (inline-size >= 62rem) {
+    .content-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 1rem;
+      align-items: start;
+    }
+  }
+
+  /* Fallback for browsers without container query support */
+  @supports not (container-type: inline-size) {
+    @media (min-width: 44rem) {
+      .brand-subtitle {
+        display: inline;
+      }
+      .plot-tabs {
+        display: none;
+      }
+      .plots-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 64rem) {
+      .content-grid {
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      }
+    }
+  }
+
+  /* Clean Inline Transport Bar Card */
+  .transport-bar {
+    padding: 0.55rem 0.7rem;
+    container: transport / inline-size;
+  }
+
+  .transport-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .transport-primary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    flex: 1 1 auto;
+  }
+
+  .label-full {
+    display: none;
+  }
+
+  .label-compact {
+    display: inline;
+  }
+
+  @container transport (inline-size >= 34rem) {
+    .label-full {
+      display: inline;
+    }
+    .label-compact {
+      display: none;
+    }
+    .transport-primary {
+      gap: 0.5rem;
+    }
+  }
+
+  @container transport (inline-size >= 40rem) {
+    .transport-bar {
+      padding: 0.65rem 1rem;
+    }
+  }
+
+  .app-footer {
+    max-inline-size: 80rem;
+    inline-size: 100%;
+    margin-inline: auto;
+    padding: 0.5rem 1.25rem 1.25rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+  }
+
+  .app-footer p {
+    margin: 0;
+  }
+}

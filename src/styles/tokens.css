@@ -1,0 +1,100 @@
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    /* Typography */
+    --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Surfaces & Text — warm editorial paper light / calm slate dark */
+    --bg-canvas: light-dark(#f6f4ef, #0f1216);
+    --bg-surface: light-dark(#ffffff, #171c22);
+    --bg-subtle: light-dark(#eeeae2, #1f262f);
+    --bg-elevated: light-dark(#ffffff, #1d232b);
+    --bg-header: light-dark(rgba(246, 244, 239, 0.92), rgba(15, 18, 22, 0.92));
+
+    --text-primary: light-dark(#15181d, #eef2f6);
+    --text-secondary: light-dark(#444c57, #adb6c3);
+    --text-muted: light-dark(#565f6b, #9aa5b4);
+
+    /* Borders & Contrast-Safe Boundaries (>= 3:1 for interactive controls) */
+    --border-hairline: light-dark(#d8d3c9, #2b3440);
+    --border-control: light-dark(#767e89, #6e7a8a);
+
+    /* Brand Accent */
+    --accent: light-dark(#135d73, #5cc8dc);
+    --accent-hover: light-dark(#0f4a5c, #7bd4e4);
+    --accent-ink: light-dark(#ffffff, #0a1418);
+    --accent-soft: light-dark(#e3f1f4, #173038);
+
+    /* Semantic Training Phase Colors (paired with text/shapes, never color alone) */
+    --phase-forward: light-dark(#0b6b72, #52d1c6);
+    --phase-forward-soft: light-dark(#e2f3f3, #132d2d);
+
+    --phase-loss: light-dark(#b02e23, #ff8d85);
+    --phase-loss-soft: light-dark(#fbeae8, #351b1b);
+
+    --phase-backward: light-dark(#8f5300, #f5b94d);
+    --phase-backward-soft: light-dark(#fcf1df, #322612);
+
+    --phase-update: light-dark(#19693d, #5cd190);
+    --phase-update-soft: light-dark(#e5f4eb, #132c1f);
+
+    /* Plot & Weight Colors */
+    --plot-neg: light-dark(#b02e23, #ff8d85);
+    --plot-pos: light-dark(#0b6b72, #52d1c6);
+    --plot-line: light-dark(#15181d, #eef2f6);
+    --plot-ghost: light-dark(rgba(21, 24, 29, 0.24), rgba(238, 242, 246, 0.25));
+    --plot-grid: light-dark(#e2ddd3, #27303b);
+
+    /* Elevation & Radii */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --shadow-card: light-dark(
+      0 1px 2px rgba(21, 24, 29, 0.04),
+      0 1px 3px rgba(0, 0, 0, 0.28)
+    );
+    --shadow-bar: light-dark(
+      0 -4px 16px rgba(21, 24, 29, 0.06),
+      0 -4px 20px rgba(0, 0, 0, 0.36)
+    );
+
+    /* Target sizing (WCAG 2.5.8 / 2.5.5) */
+    --target-size: 24px;
+    --header-height: 3.75rem;
+    --transport-height: 4.5rem;
+    --focus-ring: light-dark(#0f4a5c, #7bd4e4);
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --target-size: 44px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      --bg-canvas: Canvas;
+      --bg-surface: Canvas;
+      --bg-subtle: Canvas;
+      --text-primary: CanvasText;
+      --text-secondary: CanvasText;
+      --border-hairline: ButtonText;
+      --border-control: ButtonText;
+      --accent: Highlight;
+      --accent-ink: HighlightText;
+      --focus-ring: Highlight;
+    }
+  }
+}
